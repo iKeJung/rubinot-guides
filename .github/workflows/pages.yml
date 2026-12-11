@@ -1,0 +1,75 @@
+name: Guias de RubinOT
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      publish: ${{ steps.pages.outputs.publish }}
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Configurar Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.11'
+
+      - name: Validar e empacotar a biblioteca
+        run: python tools/build_library.py --output "$RUNNER_TEMP/rubinot-pages"
+
+      - name: Consultar a fonte de publicação do Pages
+        if: github.ref == 'refs/heads/main'
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if build_type="$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>&1)"; then
+            if [[ "$build_type" == workflow ]]; then
+              echo "publish=true" >> "$GITHUB_OUTPUT"
+            fi
+          elif [[ "$build_type" == *"HTTP 404"* ]]; then
+            echo "GitHub Pages ainda não está habilitado."
+          else
+            printf '%s\n' "$build_type" >&2
+            exit 1
+          fi
+
+      - name: Enviar o pacote
+        if: steps.pages.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: ${{ runner.temp }}/rubinot-pages
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.publish == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
