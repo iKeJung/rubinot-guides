@@ -224,6 +224,26 @@ h1, h2, h3, h4 { font-family: var(--display); line-height: 1.12; }
 
 .guide-table tbody tr:target { background: #f7e2c3; }
 
+.guide-table tbody tr:has(+ .task-route) > * { border-bottom: 0; }
+
+.guide-table .task-route td { padding-top: 0; }
+
+.task-route details {
+  padding: .35rem .6rem;
+  border-radius: .2rem;
+  background: #f4ecdf;
+}
+
+.task-route summary {
+  color: var(--wine);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.task-route summary:hover { text-decoration: underline; }
+.task-route p { max-width: 88ch; margin: .4rem 0; }
+.task-route .route-sources { color: var(--muted); font-size: .875rem; }
+
 .site-footer {
   border-top: 1px solid var(--rule);
   color: var(--muted);

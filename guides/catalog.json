@@ -5,7 +5,7 @@
       "category": "progression",
       "slug": "linked-tasks",
       "title": "Linked Tasks",
-      "summary": "Consulte as 110 tasks na ordem de desbloqueio, com a meta de abates e os monstros aceitos em cada uma das cinco salas.",
+      "summary": "As 110 tasks em ordem, com monstros, metas de abate, respawns recomendados, caminho e quests de acesso.",
       "updated_on": "2026-12-11",
       "artifact": "progression/linked-tasks/guide.html",
       "metadata": "progression/linked-tasks/metadata.json"
